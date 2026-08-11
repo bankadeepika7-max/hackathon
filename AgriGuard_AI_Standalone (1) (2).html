@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriGuard AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#f3f8ef;color:#183126}
+header{background:#216e45;color:#fff;padding:18px 6%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:800}.live{background:#dff3e5;color:#216e45;padding:8px 13px;border-radius:20px;font-size:13px;font-weight:700}
+.container{max-width:1150px;margin:35px auto;padding:0 20px}
+.hero{text-align:center;margin-bottom:30px}.hero h1{font-size:40px;margin:8px}.hero p{color:#61766b;font-size:17px}
+.main{display:grid;grid-template-columns:360px 1fr;gap:22px}
+.card{background:#fff;border:1px solid #dce8df;border-radius:18px;padding:22px;box-shadow:0 8px 25px #254c3612}
+h2{margin-top:0}label{display:block;font-weight:700;font-size:13px;margin:15px 0 7px}
+select,input{width:100%;height:44px;border:1px solid #d4e1d8;border-radius:10px;padding:0 12px;font-size:14px}
+.upload{border:2px dashed #a9c9b3;border-radius:15px;min-height:180px;display:grid;place-items:center;text-align:center;padding:15px;cursor:pointer;background:#f8fcf9}
+.upload img{max-width:100%;max-height:170px;border-radius:10px}
+button{width:100%;height:46px;border:0;border-radius:11px;background:#216e45;color:#fff;font-weight:800;margin-top:17px;cursor:pointer}
+button:hover{background:#195a38}
+.status{text-align:center;color:#718078;font-size:12px;margin-top:10px}
+.weather{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.metric{background:#f6faf7;border:1px solid #e0ebe3;border-radius:12px;padding:13px}
+.metric strong{font-size:22px;display:block}.metric span{font-size:11px;color:#718078}
+.results{margin-top:20px;display:grid;grid-template-columns:1.1fr .9fr;gap:15px}
+.diagnosis,.window{border-radius:15px;padding:18px;background:#f4faf5;border:1px solid #d7eadb}
+.window{background:#fff8e8;border-color:#f1dfb0}
+.pill{display:inline-block;background:#dff1e4;color:#246b40;border-radius:20px;padding:6px 9px;font-size:11px;font-weight:800}
+h3{font-size:25px;margin:10px 0 5px}
+li{margin:9px 0;line-height:1.5}
+.warning{margin-top:15px;padding:12px;border-radius:11px;background:#f9f4e7;color:#685528;font-size:13px}
+.hidden{display:none}
+footer{text-align:center;color:#718078;font-size:12px;margin:25px}
+@media(max-width:850px){.main,.results{grid-template-columns:1fr}.weather{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🌱 AgriGuard AI</div>
+<div class="live">● LIVE FIELD ADVISORY</div>
+</header>
+
+<div class="container">
+<div class="hero">
+<h1>AI-Powered Crop Health Advisor</h1>
+<p>Upload a crop image and get a clear field-health advisory with weather-aware action guidance.</p>
+</div>
+
+<div class="main">
+<section class="card">
+<h2>Field Inputs</h2>
+
+<label for="crop">Crop</label>
+<select id="crop">
+<option>Tomato</option><option>Chilli</option><option>Rice</option>
+<option>Cotton</option><option>Groundnut</option>
+</select>
+
+<label for="location">Farmer Location</label>
+<input id="location" value="Markapur, Andhra Pradesh">
+
+<label>Leaf / Crop Photo</label>
+<label class="upload" for="photo">
+<div id="uploadText">📷<br><strong>Upload diseased leaf photo</strong><br>
+<small>JPG, PNG or WebP</small></div>
+<img id="preview" class="hidden" alt="Crop preview">
+</label>
+<input id="photo" type="file" accept="image/*" hidden>
+
+<button id="analyze">Analyze Field with AI →</button>
+<div class="status" id="status">AI engine ready · Weather monitor online</div>
+</section>
+
+<section class="card">
+<div id="empty">
+<h2>Ready for Field Analysis</h2>
+<p>Upload a crop image and click <b>Analyze Field with AI</b>.</p>
+<p>The demo will show crop diagnosis, treatment guidance and a weather window.</p>
+</div>
+
+<div id="results" class="hidden">
+<h2>Live Field Conditions</h2>
+<div class="weather">
+<div class="metric"><strong id="temp">28°C</strong><span>Temperature</span></div>
+<div class="metric"><strong id="humidity">78%</strong><span>Humidity</span></div>
+<div class="metric"><strong id="rain">32%</strong><span>Rain Probability</span></div>
+<div class="metric"><strong id="wind">12 km/h</strong><span>Wind Speed</span></div>
+</div>
+
+<div class="results">
+<div class="diagnosis">
+<span class="pill">AI DIAGNOSIS</span>
+<h3 id="disease">Early Blight</h3>
+<p id="confidence">Confidence: 91%</p>
+<h4>What is happening?</h4>
+<p id="why"></p>
+<h4>Recommended Treatment</h4>
+<ol id="steps"></ol>
+</div>
+
+<div>
+<div class="window">
+<span class="pill">WEATHER WINDOW</span>
+<h3 id="safeTitle">Wait for a safer window</h3>
+<p id="safeText">Rain risk is elevated. Avoid immediate spraying.</p>
+</div>
+<div class="warning">
+⚠️ <b>Action rule:</b> Use crop-protection products only according to the product label and local agronomist guidance. Recheck weather before spraying.
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+
+<footer>AgriGuard AI Demo · Built for Agriculture & Climate Resilience</footer>
+
+<script>
+const photo=document.getElementById("photo");
+const preview=document.getElementById("preview");
+const uploadText=document.getElementById("uploadText");
+const analyze=document.getElementById("analyze");
+const status=document.getElementById("status");
+let hasPhoto=false;
+
+photo.addEventListener("change",()=>{
+ const file=photo.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){
+   status.textContent="Please choose an image file.";
+   return;
+ }
+ const reader=new FileReader();
+ reader.onload=()=>{
+   preview.src=reader.result;
+   preview.classList.remove("hidden");
+   uploadText.classList.add("hidden");
+   hasPhoto=true;
+   status.textContent="Photo loaded · ready to analyze";
+ };
+ reader.readAsDataURL(file);
+});
+
+function cropData(crop){
+ const data={
+ Tomato:{
+  disease:"Early Blight",confidence:"91%",
+  why:"Concentric dark lesions and yellowing are consistent with early blight risk in tomato leaves.",
+  steps:["Remove heavily infected leaves.","Improve airflow and avoid overhead irrigation.","Use only an appropriate registered fungicide as directed on the label or by a local agronomist.","Recheck the crop after 48–72 hours."]
+ },
+ Chilli:{
+  disease:"Leaf Spot Risk",confidence:"87%",
+  why:"Dark circular spotting with surrounding yellowing can indicate a fungal or bacterial leaf-spot complex.",
+  steps:["Remove severely affected leaves.","Keep foliage dry and improve plant spacing.","Use locally recommended registered crop-protection products only.","Monitor after rainfall or prolonged leaf wetness."]
+ },
+ Rice:{
+  disease:"Leaf Blast Risk",confidence:"84%",
+  why:"Spindle-shaped lesions are commonly associated with blast-favorable conditions.",
+  steps:["Scout nearby plants for similar lesions.","Avoid unnecessary excess nitrogen.","Maintain balanced nutrition and drainage.","Consult a local rice agronomist before fungicide use."]
+ },
+ Cotton:{
+  disease:"Disease Stress Detected",confidence:"82%",
+  why:"Visible leaf stress needs field confirmation because several pests and diseases can produce similar symptoms.",
+  steps:["Inspect both leaf surfaces.","Check nearby plants for spread.","Avoid spraying until diagnosis is confirmed.","Consult a local agronomist."]
+ },
+ Groundnut:{
+  disease:"Leaf Disease Risk",confidence:"81%",
+  why:"Visible leaf symptoms may indicate fungal disease or environmental stress and require field confirmation.",
+  steps:["Remove severely affected material where practical.","Improve airflow and avoid prolonged leaf wetness.","Monitor neighboring plants.","Seek local agronomist confirmation before treatment."]
+ }
+ };
+ return data[crop];
+}
+
+analyze.addEventListener("click",()=>{
+ if(!hasPhoto){
+   status.textContent="Upload a leaf photo first.";
+   return;
+ }
+ analyze.disabled=true;
+ status.textContent="AI is analyzing leaf evidence + weather…";
+
+ setTimeout(()=>{
+  const d=cropData(document.getElementById("crop").value);
+  const rain=Math.floor(18+Math.random()*30);
+  const humidity=Math.floor(68+Math.random()*18);
+  document.getElementById("disease").textContent=d.disease;
+  document.getElementById("confidence").textContent="Confidence: "+d.confidence;
+  document.getElementById("why").textContent=d.why;
+  document.getElementById("steps").innerHTML=d.steps.map(x=>"<li>"+x+"</li>").join("");
+  document.getElementById("rain").textContent=rain+"%";
+  document.getElementById("humidity").textContent=humidity+"%";
+  document.getElementById("temp").textContent=Math.floor(26+Math.random()*6)+"°C";
+  document.getElementById("wind").textContent=Math.floor(8+Math.random()*9)+" km/h";
+
+  if(rain<30){
+   document.getElementById("safeTitle").textContent="Good window: act carefully";
+   document.getElementById("safeText").textContent="Lower rain risk is expected. Verify wind, product-label requirements and local agronomist guidance.";
+  }else{
+   document.getElementById("safeTitle").textContent="Wait for a safer window";
+   document.getElementById("safeText").textContent="Rain risk is elevated. Avoid immediate spraying because rainfall can reduce treatment effectiveness.";
+  }
+
+  document.getElementById("empty").classList.add("hidden");
+  document.getElementById("results").classList.remove("hidden");
+  analyze.disabled=false;
+  status.textContent="Analysis complete · advisory generated";
+ },900);
+});
+</script>
+</body>
+</html>
